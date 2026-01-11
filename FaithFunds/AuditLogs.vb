@@ -1,5 +1,6 @@
 ﻿Imports System.Data.OleDb
 Imports Newtonsoft.Json
+Imports System.Configuration
 
 Public Class AuditLogs
     
@@ -10,7 +11,7 @@ Public Class AuditLogs
 
     Private Sub MyCon()
 
-        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & "\FaithFunds.mdb")
+        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & ConfigurationManager.AppSettings("mdbpath"))
         dbcon.Open()
 
     End Sub
@@ -55,7 +56,7 @@ Public Class AuditLogs
         
         Dim sql As String = "SELECT AuditDate, AuditUser AS [User], AuditDml AS [DML], AuditModule AS [Module], AuditNewValue AS [NewValue], AuditOldValue AS [OldValue] "
         Dim sqlFrom As String = "FROM tblAuditLogs "
-        Dim sqlWhere As String = "WHERE (CDATE(FORMAT(AuditDate, 'MM/dd/yyyy')) >= '" & dateFrom & "') AND (CDATE(FORMAT(AuditDate, 'MM/dd/yyyy')) <= '" & dateTo & "') "
+        Dim sqlWhere As String = "WHERE (CDATE(FORMAT(AuditDate, 'MM/dd/yyyy')) >= #" & dateFrom & "#) AND (CDATE(FORMAT(AuditDate, 'MM/dd/yyyy')) <= #" & dateTo & "#) "
         Dim sqlSort As String = "ORDER BY AuditDate DESC "
 
         If filter <> "" Then

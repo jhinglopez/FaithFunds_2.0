@@ -1,6 +1,7 @@
 ﻿Imports System.Data.OleDb
 Imports System.Security.Cryptography
 Imports System.Text
+Imports System.Configuration
 
 Module GlobalVariables
     Public Uname As String
@@ -11,13 +12,14 @@ Public Class Login
     Private dbcon As OleDbConnection
     Dim dbcom As OleDbCommand
     Private Sub MyCon()
-        dbcon = New OleDbConnection("provider=microsoft.jet.oledb.4.0;data source=" & Application.StartupPath & "\FaithFunds.mdb")
+        dbcon = New OleDbConnection("provider=microsoft.jet.oledb.4.0;data source=" & Application.StartupPath & ConfigurationManager.AppSettings("mdbpath"))
         dbcon.Open()
     End Sub
 
 
     Private Sub InsertAuditLog(user As String, desc As String)
         Try
+            'LoginServices.AuditLoginInsert(user, desc)
             MyCon()
             Dim sql As String = "INSERT INTO Audit_Login (UserName, Description, DateAndTime) VALUES (?, ?, ?)"
 
@@ -86,7 +88,7 @@ Public Class Login
 
                     ' Audit Log
                     Dim newValues = "Login success"
-                    SaveAuditLog(Uname.ToLower(), "Login", "Appication", newValues, "")
+                    SaveAuditLog(Uname.ToLower(), "Login", "Application", newValues, "")
 
                     Select Case role.ToString()
                         Case "Admin", "CoAdmin", "User"
@@ -133,6 +135,12 @@ Public Class Login
 
         dbcom = New OleDbCommand(SqlInsert & sqlInsertValues, dbcon)
         dbcom.ExecuteNonQuery()
+
+    End Sub
+
+    Private Sub Login_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+
+        lblBuildVersion.Text = Library.BuildVersion()
 
     End Sub
 

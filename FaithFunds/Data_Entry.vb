@@ -1,5 +1,6 @@
 ﻿Imports System.Data.OleDb
 Imports System.Data
+Imports System.Configuration
 
 Public Class Data_Entry
     Dim dbcom As OleDbCommand
@@ -23,7 +24,7 @@ Public Class Data_Entry
 
     Private Sub MyCon()
 
-        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & "\FaithFunds.mdb")
+        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & ConfigurationManager.AppSettings("mdbpath"))
         dbcon.Open()
 
     End Sub

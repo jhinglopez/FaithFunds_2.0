@@ -2,6 +2,7 @@
 Imports System.Data.OleDb
 Imports System.Security.Cryptography
 Imports System.Text
+Imports System.Configuration
 
 Public Class Home
     Dim dbcom As OleDbCommand
@@ -23,6 +24,11 @@ Public Class Home
         Dim result As DialogResult = MessageBox.Show("Are you sure you want to sign out?", "Confirm Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
 
         If result = DialogResult.Yes Then
+            MyCon()
+            ' Audit Log
+            Dim newValues = "Logout success"
+            SaveAuditLog(Uname.ToLower(), "Logout", "Application", newValues, "")
+
             Me.Close()
             Login.Show()
         End If
@@ -55,7 +61,7 @@ Public Class Home
 
 
     Private Sub MyCon()
-        dbcon = New OleDbConnection("provider=microsoft.jet.oledb.4.0;data source=" & Application.StartupPath & "\FaithFunds.mdb")
+        dbcon = New OleDbConnection("provider=microsoft.jet.oledb.4.0;data source=" & Application.StartupPath & ConfigurationManager.AppSettings("mdbpath"))
         dbcon.Open()
     End Sub
 
@@ -68,6 +74,7 @@ Public Class Home
         Try
             ' Show logged username in ui
             statusbarUserName.Text = Uname.ToUpper()
+            statusbarUserCopyrightVersion.Text = "© " & Now.ToString("yyyy") & " - " & Library.BuildVersion()
 
             MyCon()
 
@@ -118,6 +125,16 @@ Public Class Home
 
     Private Sub AuditLogsToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles AuditLogsToolStripMenuItem.Click
         AuditLogs.ShowDialog()
+    End Sub
+
+    Private Sub SaveAuditLog(auditUser As String, auditDml As String, auditModule As String, auditNewValue As String, auditOldValue As string)
+
+        Dim sqlInsert As String = "INSERT INTO tblAuditLogs (AuditId, AuditDate, AuditUser, AuditDml, AuditModule, AuditNewValue, AuditOldValue) "
+        Dim sqlInsertValues As String = "VALUES ('" & Guid.NewGuid().ToString() & "', '" & Date.Now.ToString() & "', '" & auditUser & "', '" & auditDml & "', '" & auditModule & "', '" & auditNewValue & "', '" & auditOldValue & "') "
+
+        dbcom = New OleDbCommand(SqlInsert & sqlInsertValues, dbcon)
+        dbcom.ExecuteNonQuery()
+
     End Sub
 
 End Class

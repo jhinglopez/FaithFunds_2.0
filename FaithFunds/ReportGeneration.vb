@@ -6,6 +6,7 @@ Imports System.Web.UI
 Imports System.Web.UI.WebControls
 Imports ClosedXML.Excel
 Imports NReco.PdfGenerator
+Imports System.Configuration
 
 Public Class ReportGeneration
 
@@ -17,7 +18,7 @@ Public Class ReportGeneration
     Dim dtForExport As DataTable
 
     Private Sub MyCon()
-        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & "\FaithFunds.mdb")
+        dbcon = New OleDbConnection("provider = microsoft.jet.oledb.4.0; data source = " & Application.StartupPath & ConfigurationManager.AppSettings("mdbpath"))
         dbcon.Open()
 
     End Sub
@@ -62,7 +63,7 @@ Public Class ReportGeneration
             'Dim transDate2 As String = textboxDateTo.Text
 
             Dim sql As String = "SELECT Trans_ID AS [Transaction ID], Chapel_ID AS [Chapel], Trans_Type AS [Transaction Type], Entry, Trans_Date AS [Transaction Date], Trans_Time AS [Time], Persons_Name AS [Name], Ref_Title AS [Reference], Amount, Receipt_Num AS [Receipt No], Request_Status AS [Request Status] FROM Transaction_Table "
-            Dim where As String = "WHERE Trans_Date >= '" & transDate1 & "' AND Trans_Date <= '" & transDate2 & "' "
+            Dim where As String = "WHERE (CDate(Trans_Date) >= #" & transDate1 & "#) AND (CDate(Trans_Date) <= #" & transDate2 & "#) "
 
             If chapID <> "All" Then
                 where &= "AND Chapel_ID = '" & chapID & "' "
